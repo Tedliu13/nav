@@ -1,7 +1,8 @@
-import os
+﻿import os
 from typing import Any, Dict, List
 
 from flask import Flask, jsonify, render_template, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
 
 from rag_core import RAGService
@@ -9,7 +10,10 @@ from storage import DEFAULT_SETTINGS, StorageManager
 
 
 app = Flask(__name__)
+# 讓 Flask 正確識別 Railway 反向代理傳來的 HTTPS / Host 資訊。
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024
+app.config["PREFERRED_URL_SCHEME"] = "https"
 
 storage = StorageManager()
 rag_service = RAGService(storage)
